@@ -6,9 +6,8 @@ use anyhow::Result;
 use ilhook::x64::Registers;
 use crate::util;
 
-const WEB_REQUEST_UTILS_MAKE_INITIAL_URL: &str = "55 41 56 56 57 53 48 81 EC ?? ?? ?? ?? 48 8D AC 24 ?? ?? ?? ?? 48 C7 45 ?? ?? ?? ?? ?? 48 89 D6 48 89 CF 48 8B 0D ?? ?? ?? ??";
-const BROWSER_LOAD_URL: &str = "41 B0 01 E9 08 00 00 00 0F 1F 84 00 00 00 00 00 56 57";
-const BROWSER_LOAD_URL_OFFSET: usize = 0x10;
+const WEB_REQUEST_UTILS_MAKE_INITIAL_URL: &str = "55 56 57 53 48 81 EC 88 00 00 00 48 8D AC 24 80 00 00 00 48 C7 45 F0 FE FF FF FF 48 89 D6 48 89 CF 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 85 F6 0F 84";
+const BROWSER_LOAD_URL: &str = "56 57 55 53 48 83 EC 28 44 89 C5 48 89 D3 48 89 CE 80 3D ?? ?? ?? ?? 00 0F 84 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 89 C7 48 89 C1 E8 ?? ?? ?? ?? 48 85 FF 0F 84 ?? ?? ?? ?? 48 89 77 ?? 48 89 5F ?? 40 88 6F ??";
 
 pub struct Http;
 
@@ -30,10 +29,9 @@ impl MhyModule for MhyContext<Http> {
 
         let browser_load_url = util::pattern_scan_il2cpp(self.assembly_name, BROWSER_LOAD_URL);
         if let Some(addr) = browser_load_url {
-            let addr_offset = addr as usize + BROWSER_LOAD_URL_OFFSET;
-            crate::plog!("browser_load_url: {:x}", addr_offset);
+            crate::plog!("browser_load_url: {:x}", addr as usize);
             self.interceptor.attach(
-                addr_offset,
+                addr as usize,
                 on_browser_load_url,
             )?;
         }
