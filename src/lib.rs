@@ -29,7 +29,7 @@ unsafe fn thread_func() {
     module_manager.enable(MhyContext::<CcpBlocker>::new(""));
 
     util::disable_memprotect_guard();
-    Console::AllocConsole().unwrap();
+    let _ = Console::AllocConsole();
 
     crate::plog!("Genshin Impact encryption patch\nMade by xeondev\n(Modded for all version >= 6.5)");
     crate::plog!("Log file: {}", log::path().display());
